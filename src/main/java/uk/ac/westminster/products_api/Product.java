@@ -1,3 +1,4 @@
+
 package uk.ac.westminster.products_api;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -18,8 +19,6 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
                 name = "PHYSICAL"
         )
 })
-
-
 public abstract class Product {
 
     // Instance variables
@@ -35,7 +34,7 @@ public abstract class Product {
     public Product(Long id, String name, double price) {
         this.id = id;
         this.name = name;
-        this.price = price;
+        setPrice(price);
     }
 
     public abstract String getSummary();
@@ -53,7 +52,7 @@ public abstract class Product {
         return price;
     }
 
-    //Setters
+    // Setters
     public void setId(Long id) {
         this.id = id;
     }
@@ -63,6 +62,13 @@ public abstract class Product {
     }
 
     public void setPrice(double price) {
+
+        if (price < 0) {
+            throw new IllegalArgumentException(
+                    "Price cannot be negative"
+            );
+        }
+
         this.price = price;
     }
 }
