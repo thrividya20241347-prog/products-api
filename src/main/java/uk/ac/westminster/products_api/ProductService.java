@@ -1,44 +1,41 @@
+
 package uk.ac.westminster.products_api;
 
 import org.springframework.stereotype.Service;
+import uk.ac.westminster.products_api.repository.ProductRepository;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ProductService {
 
-    private final List<Product> products = new ArrayList<>();
+    private final ProductRepository repository;
 
-    public ProductService() {
-
-        // Digital product
-        products.add(new DigitalProduct(
-                1L,
-                "E-book",
-                9.99,
-                "/dl/1",
-                4.2
-        ));
-
-        // Physical product
-        products.add(new PhysicalProduct(
-                2L,
-                "Keyboard",
-                49.99,
-                0.8,
-                "45 x 15 x 4 cm"
-        ));
+    // Constructor injection
+    public ProductService(ProductRepository repository) {
+        this.repository = repository;
     }
 
     // Return all products
     public List<Product> getAllProducts() {
-        return products;
+        return repository.findAll();
+    }
+
+    // Return a product by ID
+    public Product getProductById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     // Add a new product
     public Product addProduct(Product product) {
-        products.add(product);
-        return product;
+        return repository.save(product);
+    }
+
+    // Delete a product
+    public void deleteProduct(Long id) {
+        getProductById(id);
+        repository.delete(id);
     }
 
     // Activity 5 - Polymorphic summaries
@@ -46,7 +43,7 @@ public class ProductService {
 
         List<String> summaries = new ArrayList<>();
 
-        for (Product p : products) {
+        for (Product p : repository.findAll()) {
             summaries.add(p.getSummary());
         }
 
